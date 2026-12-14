@@ -371,8 +371,9 @@ object QnnVocoder {
                 var sig = 0.0; var err = 0.0
                 for ((z, har, cond) in samples) {
                     val a = ref(z, t, har, cond); val b = dec.run(z, t, har, cond)
+                    require(a.size == b.size) { "decoder output length ${b.size} != reference ${a.size}" }
                     var s1 = 0.0; var e1 = 0.0
-                    for (i in 0 until minOf(a.size, b.size)) { val d = (a[i] - b[i]).toDouble(); s1 += a[i].toDouble() * a[i]; e1 += d * d }
+                    for (i in a.indices) { val d = (a[i] - b[i]).toDouble(); s1 += a[i].toDouble() * a[i]; e1 += d * d }
                     each += "%.1f".format(10 * kotlin.math.log10(s1 / maxOf(e1, 1e-30)))
                     sig += s1; err += e1
                 }

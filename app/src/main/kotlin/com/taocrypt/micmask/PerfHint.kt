@@ -15,14 +15,25 @@ class PerfHint(private val ctx: () -> Context?) {
 
     fun update(stageIds: List<Int>, helperIds: List<Int>, target: Long) {
         if (disabled || Build.VERSION.SDK_INT < 31 || target <= 0) return
-        if (stages == stageIds && helpers == helperIds) return
+        if (stages == stageIds && helpers == helperIds) {
+            // A ROM can transiently reject hint-session creation; retry on later reports rather than
+            // memoizing a failed TID group for the entire live session.
+            if (current != null) return
+            if (stageIds.isEmpty()) return
+            if (helperIds.isNotEmpty()) current = open((stageIds + helperIds).distinct(), target)
+            if (current == null) current = open(stageIds, target)
+            return
+        }
         closeGroup()
-        stages = stageIds
-        helpers = helperIds
         if (stageIds.isEmpty()) return
-        // A ROM may reject an entire group if one worker disappeared. The two executor threads can still report.
-        if (helperIds.isNotEmpty()) current = open((stageIds + helperIds).distinct(), target)
-        if (current == null) current = open(stageIds, target)
+        // Commit a TID snapshot only after session creation succeeds. This keeps later reports
+        // eligible to retry when the platform rejects the group.
+        val session = if (helperIds.isNotEmpty()) open((stageIds + helperIds).distinct(), target) else null
+        current = session ?: open(stageIds, target)
+        if (current != null) {
+            stages = stageIds.toList()
+            helpers = helperIds.toList()
+        }
     }
 
     private fun closeGroup() {

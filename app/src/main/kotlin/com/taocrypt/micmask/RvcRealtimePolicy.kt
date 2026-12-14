@@ -318,8 +318,18 @@ object RvcSched {
     fun usePr3(mode: Int, mediaTek: Boolean): Boolean = when (mode) { A27 -> false; PR3 -> true; else -> mediaTek }
     fun label(mode: Int): String = when (mode) { A27 -> "27 版调度"; PR3 -> "PR #3 调度"; else -> "自动" }
     fun pathLabel(pr3: Boolean): String = if (pr3) "PR #3 调度" else "27 版调度"
-    /** 输入积压处理默认：PR #3 路径 3 块（静音优先），27 版路径关（alpha.27 不丢积压） */
-    fun defaultBacklog(pr3: Boolean): Int = if (pr3) RvcBacklog.CAP_3 else RvcBacklog.OFF
+    /** Base preroll keeps a 40 ms playout margin even for the advanced 250 ms hop. */
+    fun basePrerollMs(blockMs: Int): Int = blockMs + if (blockMs == 250) 40 else 80
+
+    /** Recover a supported RVC hop from its preroll, falling back to the legacy block+80ms rule. */
+    fun blockMsForPreroll(prerollMs: Int): Int = when (prerollMs) {
+        basePrerollMs(250) -> 250
+        basePrerollMs(300) -> 300
+        basePrerollMs(500) -> 500
+        else -> (prerollMs - 80).coerceAtLeast(0)
+    }
+    /** 输入积压处理默认：优先保持低时延，把上限控制在 1.5 块；27 版路径保留旧行为 */
+    fun defaultBacklog(pr3: Boolean): Int = if (pr3) RvcBacklog.CAP_1_5 else RvcBacklog.OFF
     /** ADPF 收紧目标默认：PR #3 路径开（块长 60%），27 版路径关（整块，alpha.27 行为） */
     fun defaultAdpfTight(pr3: Boolean): Boolean = pr3
     /** NPU 校验灰区退 NEON 默认：PR #3 路径开，27 版路径关（alpha.27 没有这一步） */

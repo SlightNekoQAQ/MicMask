@@ -18,9 +18,9 @@ class A31SchedTest {
         assertFalse(RvcSched.usePr3(RvcSched.AUTO, mediaTek = false))
         assertFalse(RvcSched.usePr3(RvcSched.A27, mediaTek = true))
         assertTrue(RvcSched.usePr3(RvcSched.PR3, mediaTek = false))
-        // 默认值跟着路径：27 版（骁龙）积压关、ADPF 整块、NPU 不退 NEON；PR #3（天玑）3 块静音优先、ADPF 60%、退 NEON
+        // Default follows the path: legacy remains OFF; MTK PR #3 uses the latency-oriented 1.5-block cap.
         assertEquals(RvcBacklog.OFF, RvcSched.defaultBacklog(false))
-        assertEquals(RvcBacklog.CAP_3, RvcSched.defaultBacklog(true))
+        assertEquals(RvcBacklog.CAP_1_5, RvcSched.defaultBacklog(true))
         assertFalse(RvcSched.defaultAdpfTight(false)); assertTrue(RvcSched.defaultAdpfTight(true))
         assertFalse(RvcSched.defaultNpuGrey(false)); assertTrue(RvcSched.defaultNpuGrey(true))
     }

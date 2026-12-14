@@ -1156,7 +1156,11 @@ private fun SchedDiag(vm: MainViewModel) {
     Text(tr("输入积压处理"), Modifier.padding(top = 10.dp), fontSize = 14.sp)
     SchedChips(listOf(0 to tr("关"), 1 to tr("1.5 块"), 2 to tr("3 块")), backlog) { vm.setAiBacklog(it); gen++ }
     Text(tr("处理跟不上、录音越积越多时怎么办。积压超过 1.5 块就先压缩句间停顿（只删静音），超过上限才丢最旧的说话段。关 = 不处理（27 版行为），延迟可能越来越大。本路径默认：{0}",
-        if (com.taocrypt.micmask.RvcSched.defaultBacklog(pr3) == com.taocrypt.micmask.RvcBacklog.OFF) tr("关") else tr("3 块")),
+        when (com.taocrypt.micmask.RvcSched.defaultBacklog(pr3)) {
+            com.taocrypt.micmask.RvcBacklog.CAP_1_5 -> tr("1.5 块，优先限制延迟")
+            com.taocrypt.micmask.RvcBacklog.CAP_3 -> tr("3 块，优先保留说话")
+            else -> tr("关")
+        }),
         fontSize = 12.sp, color = Summary, modifier = Modifier.padding(top = 6.dp))
     var pin by remember(g) { mutableStateOf(vm.aiPin()) }
     SwitchPreference(checked = pin, onCheckedChange = { pin = it; vm.setAiPin(it); gen++ }, title = tr("推理绑大核（允许测速比较核心分配）"),

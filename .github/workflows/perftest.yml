@@ -11,8 +11,21 @@ on:
     paths:
       - 'testapps/perftest/**'
       - 'settings.gradle.kts'
+      - 'build.gradle.kts'
+      - 'gradle/**'
+      - 'app/**'
+      - 'core/**'
       - '.github/workflows/perftest.yml'
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'testapps/perftest/**'
+      - 'settings.gradle.kts'
+      - 'build.gradle.kts'
+      - 'gradle/**'
+      - 'app/**'
+      - 'core/**'
+      - '.github/workflows/perftest.yml'
 
 permissions:
   contents: read

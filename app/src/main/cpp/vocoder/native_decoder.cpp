@@ -278,8 +278,12 @@ void NativeDecoder::conv(const Conv& c, const void* x, int ldx, int T, float* y,
 }
 
 void NativeDecoder::run(const float* z, int T, const float* har, const float* cond, float* out, bool fused) {
-  if (cond)
+  // Restore exported bias on every call so an omitted condition cannot reuse a stale speaker term.
+  if (cond) {
     for (int c = 0; c < conv_pre_.Co; ++c) conv_pre_.bias[c] = pre_bias_[c] + cond[c];
+  } else {
+    std::copy(pre_bias_.begin(), pre_bias_.end(), conv_pre_.bias.begin());
+  }
   // buffer sizing: largest channels x row stride over all stages
   size_t need = static_cast<size_t>(std::max(cin_, conv_pre_.Co)) * ld_for(T);
   {

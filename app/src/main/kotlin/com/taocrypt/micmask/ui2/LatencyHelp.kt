@@ -222,10 +222,10 @@ internal fun LatencyHelpDialog(vm: MainViewModel, st: UiState, openLink: () -> U
                                 vm.setAiTune(tier = rep.fasterTier); vm.commitAiTune(); close()
                             }, modifier = Modifier.fillMaxWidth())
                             LatTip.USE_LINK -> TextButton(tr("打开传音"), onClick = { close(); openLink() }, modifier = Modifier.fillMaxWidth())
-                            LatTip.APP_THROTTLED -> if (vm.aiSchedMode() != com.taocrypt.micmask.RvcSched.AUTO || vm.aiBacklog() != com.taocrypt.micmask.RvcBacklog.CAP_3)
-                                TextButton(tr("调度改自动、积压 3 块"), onClick = {
-                                    L.i("延迟自检：限频应用一键 → 调度自动、积压 3 块")
-                                    vm.setAiSchedMode(com.taocrypt.micmask.RvcSched.AUTO); vm.setAiBacklog(com.taocrypt.micmask.RvcBacklog.CAP_3); gen++
+                            LatTip.APP_THROTTLED -> if (vm.aiSchedMode() != com.taocrypt.micmask.RvcSched.AUTO || vm.aiBacklog() != com.taocrypt.micmask.RvcBacklog.CAP_1_5)
+                                TextButton(tr("调度改自动、积压 1.5 块"), onClick = {
+                                    L.i("延迟自检：限频应用一键 → 调度自动、积压 1.5 块")
+                                    vm.setAiSchedMode(com.taocrypt.micmask.RvcSched.AUTO); vm.setAiBacklog(com.taocrypt.micmask.RvcBacklog.CAP_1_5); gen++
                                 }, modifier = Modifier.fillMaxWidth())
                             LatTip.POWER_SAVE_OFF -> TextButton(tr("省电设置"), onClick = {
                                 runCatching { ctx.startActivity(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

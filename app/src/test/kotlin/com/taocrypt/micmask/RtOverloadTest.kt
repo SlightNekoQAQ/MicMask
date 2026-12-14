@@ -101,6 +101,18 @@ class RtOverloadTest {
         assertEquals(300_000_000L, RvcAdpf.targetNs(300, false))
         assertEquals(300_000_000L, RvcAdpf.targetNs(500, true))
         assertEquals(0L, RvcAdpf.targetNs(0, true))
+        assertEquals(120, RvcSched.blockMsForPreroll(200))
+        assertEquals(RvcBacklog.CAP_1_5, RvcSched.defaultBacklog(pr3 = true))
+        assertEquals(RvcBacklog.OFF, RvcSched.defaultBacklog(pr3 = false))
+        assertEquals(21_600, RvcBacklog.limitSamples(RvcSched.defaultBacklog(pr3 = true), block))
+        assertEquals(43_200, RvcBacklog.limitSamples(RvcBacklog.CAP_3, block))
+        assertEquals(0, RvcBacklog.silenceWant(RvcSched.defaultBacklog(pr3 = true), 21_600, block, 5_000))
+        assertEquals(block, RvcBacklog.silenceWant(RvcSched.defaultBacklog(pr3 = true), 21_600 + block, block, 5_000))
+        for (q in 21_601..43_200 step 997) {
+            val drop = RvcBacklog.speechDrop(RvcSched.defaultBacklog(pr3 = true), q, block, sr, 5_000)
+            assertTrue(drop >= 0 && drop % block == 0)
+            assertTrue(q - drop <= 21_600 || q - drop < 2 * sr * RvcBacklog.FADE_MS / 1000)
+        }
         assertEquals("NPU", rvcBackendLabel("NPU", false, "atri48_stream_qdq.onnx"))
         assertEquals("NEON fp16", rvcBackendLabel("NEON", false, "atri48_stream_qdq.onnx"))
         assertEquals("ORT int8 整图", rvcBackendLabel("NEON", true, "atri48_stream_b50_qdq.onnx"))   // 天玑试跑常驻 ORT

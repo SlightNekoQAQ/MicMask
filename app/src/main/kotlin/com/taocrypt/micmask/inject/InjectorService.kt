@@ -1915,7 +1915,11 @@ class InjectorService : Binder {
     @Synchronized private fun ensureEngine(): LiveRvc =
         engine ?: newEngine { n -> models[n]?.also { synchronized(loadedNames) { loadedNames += n } } }.also {
             it.pickCache = File(MODEL_DIR, "pick.txt")
-            it.onConfig = { blockMs -> tierPrimeMs = blockMs + 80; livePrimeMs = tierPrimeMs; slog('I', "预缓冲跟随档位 → ${livePrimeMs}ms") }
+            it.onConfig = { blockMs ->
+                val primeMs = com.taocrypt.micmask.RvcSched.basePrerollMs(blockMs)
+                tierPrimeMs = primeMs; livePrimeMs = primeMs
+                slog('I', "预缓冲跟随档位 → ${primeMs}ms")
+            }
             engine = it
         }
 
@@ -3959,7 +3963,7 @@ class InjectorService : Binder {
                     val under: Boolean
                     val k: Int
                     if (bufferedAi) {
-                        val blockMs = (tierPrimeMs - 80).coerceIn(0, outRing.capacity * 1000 / SR)
+                        val blockMs = com.taocrypt.micmask.RvcSched.blockMsForPreroll(tierPrimeMs)
                         val before = rvcPlayout.primed
                         val underBefore = rvcPlayout.underruns
                         val owner = engine?.takeIf { rvcPlayout.readSamples == 0L && profileKey != null &&
