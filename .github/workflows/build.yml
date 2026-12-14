@@ -119,7 +119,7 @@ jobs:
           "$NM" -D --defined-only build/magisk-native/libmicmask_zyg.so | grep -E 'mm_zyg_(bind|install|prepare|metadata)'
           cp build/micmask-privapp-module.zip dist/MicMask-$VER-privapp-module.zip
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/apksigner" verify --print-certs dist/*.apk | grep -E 'Signer #1 certificate (DN|SHA-256)'
+          "$BT/apksigner" verify --verbose dist/MicMask-$VER-android-arm64-v8a.apk
           rm -rf "$RUNNER_TEMP/sign"
 
       - uses: actions/upload-artifact@v4
