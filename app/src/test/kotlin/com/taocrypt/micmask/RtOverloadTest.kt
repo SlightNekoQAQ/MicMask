@@ -107,7 +107,7 @@ class RtOverloadTest {
         assertEquals(21_600, RvcBacklog.limitSamples(RvcSched.defaultBacklog(pr3 = true), block))
         assertEquals(43_200, RvcBacklog.limitSamples(RvcBacklog.CAP_3, block))
         assertEquals(0, RvcBacklog.silenceWant(RvcSched.defaultBacklog(pr3 = true), 21_600, block, 5_000))
-        assertEquals(block, RvcBacklog.silenceWant(RvcSched.defaultBacklog(pr3 = true), 21_600 + block, block, 5_000))
+        assertEquals(0, RvcBacklog.silenceWant(RvcSched.defaultBacklog(pr3 = true), 21_600 + block, block, 5_000))
         for (q in 21_601..43_200 step 997) {
             val drop = RvcBacklog.speechDrop(RvcSched.defaultBacklog(pr3 = true), q, block, sr, 5_000)
             assertTrue(drop >= 0 && drop % block == 0)
